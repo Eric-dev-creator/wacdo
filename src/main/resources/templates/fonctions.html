@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fonctions — Wacdo</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background:#f4f6f8; color:#17243b; margin:0; }
+        main { max-width:760px; margin:48px auto; padding:28px; background:white; border-radius:16px; }
+        h1 { margin-top:0; } label { display:block; margin-bottom:8px; font-weight:600; }
+        input { padding:12px; border:1px solid #8391a5; border-radius:6px; width:65%; }
+        button { padding:12px 20px; background:#1748a0; color:white; border:0; border-radius:6px; cursor:pointer; }
+        table { width:100%; border-collapse:collapse; margin-top:24px; } th,td { padding:14px; border-bottom:1px solid #ddd; text-align:left; }
+        .success { color:#12683c; } .error { color:#a62323; } footer { margin-top:28px; }
+    </style>
+</head>
+<body><main>
+    <h1>Les fonctions Wacdo</h1>
+    <p>Les postes occupés par les collaborateurs dans les restaurants.</p>
+    <p class="success" th:if="${message}" th:text="${message}"></p>
+    <form th:action="@{/fonctions}" th:object="${fonction}" method="post">
+        <label for="intitule">Intitulé de la fonction</label>
+        <input id="intitule" th:field="*{intitule}" maxlength="100" required placeholder="Exemple : Manager">
+        <button type="submit">Ajouter</button>
+        <p class="error" th:if="${#fields.hasErrors('intitule')}" th:errors="*{intitule}"></p>
+    </form>
+    <table><thead><tr><th>Identifiant</th><th>Intitulé</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(fonctions)}"><td colspan="2">Aucune fonction enregistrée. Ajoutez votre premier poste.</td></tr>
+        <tr th:each="poste : ${fonctions}"><td th:text="${poste.id}"></td><td th:text="${poste.intitule}"></td></tr>
+        </tbody>
+    </table>
+    <footer><form th:action="@{/logout}" method="post"><button type="submit">Se déconnecter</button></form></footer>
+</main></body>
+</html>
