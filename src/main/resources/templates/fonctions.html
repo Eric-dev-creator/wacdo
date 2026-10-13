@@ -1,9 +1,11 @@
 <!DOCTYPE html>
+<!-- Vue MVC : Thymeleaf traite les attributs th: sur le serveur pour produire du HTML. -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fonctions — Wacdo</title>
+    <!-- Le CSS ci-dessous règle uniquement la présentation de la page. -->
     <style>
         body { font-family: system-ui, sans-serif; background:#f4f6f8; color:#17243b; margin:0; }
         main { max-width:760px; margin:48px auto; padding:28px; background:white; border-radius:16px; }
@@ -17,19 +19,30 @@
 <body><main>
     <h1>Les fonctions Wacdo</h1>
     <p>Les postes occupés par les collaborateurs dans les restaurants.</p>
+    <!-- th:if affiche ce paragraphe seulement si le contrôleur a fourni un message.
+         th:text insère le texte en échappant les caractères HTML. -->
     <p class="success" th:if="${message}" th:text="${message}"></p>
+    <!-- L'objet « fonction » vient du Model. Le formulaire l'envoie en POST.
+         th:action permet aussi l'intégration du jeton CSRF de Spring Security. -->
     <form th:action="@{/fonctions}" th:object="${fonction}" method="post">
         <label for="intitule">Intitulé de la fonction</label>
+        <!-- th:field relie ce champ à la propriété intitule de l'objet Fonction.
+             required et maxlength vérifient côté navigateur ; Java vérifie aussi côté serveur. -->
         <input id="intitule" th:field="*{intitule}" maxlength="100" required placeholder="Exemple : Manager">
         <button type="submit">Ajouter</button>
+        <!-- Afficher les erreurs de validation reçues dans BindingResult. -->
         <p class="error" th:if="${#fields.hasErrors('intitule')}" th:errors="*{intitule}"></p>
     </form>
     <table><thead><tr><th>Identifiant</th><th>Intitulé</th></tr></thead>
         <tbody>
+        <!-- Message affiché lorsque la liste venant de la base est vide. -->
         <tr th:if="${#lists.isEmpty(fonctions)}"><td colspan="2">Aucune fonction enregistrée. Ajoutez votre premier poste.</td></tr>
+        <!-- th:each répète une ligne par fonction ; « poste » est la variable de boucle.
+             poste.id et poste.intitule utilisent les getters de la classe Fonction. -->
         <tr th:each="poste : ${fonctions}"><td th:text="${poste.id}"></td><td th:text="${poste.intitule}"></td></tr>
         </tbody>
     </table>
+    <!-- Spring Security gère la déconnexion via cette route POST protégée par CSRF. -->
     <footer><form th:action="@{/logout}" method="post"><button type="submit">Se déconnecter</button></form></footer>
 </main></body>
 </html>
