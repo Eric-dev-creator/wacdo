@@ -14,6 +14,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import wacdo.entity.Fonction;
 import wacdo.repository.FonctionRepository;
 import static org.junit.jupiter.api.Assertions.*;
+import static wacdo.validation.ReglesFonction.INTITULE_MAX;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {"spring.security.user.name=test", "spring.security.user.password=test-only"})
@@ -42,7 +43,7 @@ class FonctionIntegrationTests {
         Fonction fonction = new Fonction();
         fonction.setIntitule("   ");
         assertFalse(validator.validate(fonction).isEmpty());
-        fonction.setIntitule("a".repeat(101));
+        fonction.setIntitule("a".repeat(INTITULE_MAX + 1));
         assertFalse(validator.validate(fonction).isEmpty());
     }
 

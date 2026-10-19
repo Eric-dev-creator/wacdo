@@ -26,9 +26,10 @@
          th:action permet aussi l'intégration du jeton CSRF de Spring Security. -->
     <form th:action="@{/fonctions}" th:object="${fonction}" method="post">
         <label for="intitule">Intitulé de la fonction</label>
-        <!-- th:field relie ce champ à la propriété intitule de l'objet Fonction.
+        <!-- th:field relie ce champ à la propriété intitule du DTO FonctionForm.
              required et maxlength vérifient côté navigateur ; Java vérifie aussi côté serveur. -->
-        <input id="intitule" th:field="*{intitule}" maxlength="100" required placeholder="Exemple : Manager">
+        <!-- La limite vient de ReglesFonction via le contrôleur : pas de nombre répété ici. -->
+        <input id="intitule" th:field="*{intitule}" th:maxlength="${intituleMax}" required placeholder="Exemple : Manager">
         <button type="submit">Ajouter</button>
         <!-- Afficher les erreurs de validation reçues dans BindingResult. -->
         <p class="error" th:if="${#fields.hasErrors('intitule')}" th:errors="*{intitule}"></p>
