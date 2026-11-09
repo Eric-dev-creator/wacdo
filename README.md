@@ -1,19 +1,56 @@
-# Wacdo — devoirs du mentor du 5 octobre 2026
+# Wacdo — séquence 3 : entités, relations et CRUD
 
-Première fonctionnalité : afficher et ajouter les fonctions (postes des collaborateurs).
+Les restaurants, collaborateurs, fonctions et affectations disposent de listes, formulaires de création, modification et suppression. Les affectations relient un collaborateur à un restaurant et à une fonction, avec une date de début et une date de fin facultative.
 
-## Lancer
+## Tester immédiatement en local
 
-Vérifier que le service Windows `MySQL84` est démarré et que la base `wacdo` existe, puis dans PowerShell :
+Double-cliquer sur `tester-wacdo.cmd`, puis ouvrir http://127.0.0.1:8081/restaurants.
+
+Ou, depuis PowerShell dans le dossier du projet :
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
+```
+
+Ce profil utilise H2 dans le dossier local `data/` (ignoré par Git), conserve les données entre les redémarrages et écoute seulement sur cet ordinateur. Il ne contacte pas Aiven. Arrêter le lancement avec Ctrl+C avant de relancer une deuxième instance.
+
+Parcours de recette :
+
+1. Créer un restaurant, par exemple « WacDo Nice » avec le code postal « 06000 ».
+2. Créer une fonction, par exemple « Manager ».
+3. Créer un collaborateur avec un email et une date d'embauche valides.
+4. Créer une affectation avec les trois listes de choix ; laisser la fin vide.
+5. Modifier chacun des quatre éléments et vérifier les valeurs dans les listes.
+6. Essayer une date de fin antérieure au début : le formulaire doit afficher une erreur.
+7. Essayer de supprimer un parent encore affecté : la suppression doit être refusée.
+8. Supprimer l'affectation, puis les éléments devenus indépendants.
+
+Les quatre repositories sont présents. Les relations sont `Affectation -> Collaborateur/Restaurant/Fonction` en `@ManyToOne`, et leurs collections inverses en `@OneToMany`. Les formulaires ne reçoivent pas les identifiants des entités à créer et n'exposent pas les droits administrateur ni les mots de passe. La suppression ne cascade pas vers l'historique.
+
+## Vérifier avant le commit
+
+```powershell
+.\mvnw.cmd -B verify
+git diff --check
+git status --short
+```
+
+Tous les tests de contexte et d'intégration activent le profil `test`, avec une base H2 éphémère. Ils n'utilisent ni Aiven ni les données de démonstration. `SequenceTroisIntegrationTests` parcourt les quatre CRUD par HTTP, avec formulaires Thymeleaf, CSRF et vraies relations JPA. Les vérifications H2 ne remplacent pas une recette sur MySQL avant livraison finale.
+
+Les changements restent non commités. Vérifier le diff avant `git add` ; le dossier `data/`, les logs et les fichiers de secrets sont exclus du dépôt.
+
+## Lancer avec la configuration MySQL existante
+
+La configuration actuelle utilise une base MySQL distante hébergée chez Aiven. Le service Windows `MySQL84` n'est donc pas nécessaire pour cette configuration. Le mot de passe est lu via `AIVEN_MYSQL_PASSWORD` : variable d'environnement ou propriété du fichier local `.wacdo-local.properties`, ignoré par Git et importé si présent. La valeur existante a été conservée dans ce fichier local. Sur un autre ordinateur, fournir ce secret séparément. Puis dans PowerShell :
 
 ```powershell
 cd C:\Users\User\IdeaProjects\WacDo
-.\demarrer-wacdo.ps1
+.\mvnw.cmd spring-boot:run
 ```
 
-Ouvrir http://localhost:8080/fonctions. Spring Security protège les pages : compte de développement `user`, mot de passe temporaire affiché au démarrage. Ce compte est provisoire ; l'authentification par collaborateur administrateur reste à réaliser pour le projet final.
+Ouvrir http://localhost:8080/fonctions. Pour le devoir actuel, aucun identifiant ni mot de passe web n'est demandé. Aucun `server.address` n'est défini dans la configuration du projet : elle ne garantit donc pas une écoute limitée à `127.0.0.1`. Pour un lancement limité à cet ordinateur, utiliser `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.address=127.0.0.1"`. `SecurityConfig` conserve la protection CSRF des formulaires. L'authentification par collaborateur administrateur reste à réaliser pour le projet final.
 
-Le script demande le mot de passe MySQL avec une saisie masquée et le transmet au processus Java via `WACDO_DB_PASSWORD`. Il ne lit plus l'ancien secret Docker. `application.properties` configure la base `wacdo` sur le port 3306. Hibernate crée la table `fonctions` grâce à `@Entity` et `ddl-auto=update` (réglage de développement).
+La connexion MySQL conserve sa configuration dans `application.properties`, vers la base distante `defaultdb`. Le mot de passe MySQL vient de l'environnement et reste distinct de l'accès à la page web. Hibernate crée ou adapte la table `fonctions` grâce au mapping de l'entité et à `ddl-auto=update` (réglage de développement). Un démarrage avec cette configuration peut donc modifier le schéma de la base distante.
 
 ## Organisation
 
@@ -24,7 +61,8 @@ Le script demande le mot de passe MySQL avec une saisie masquée et le transmet 
 - `wacdo.service.FonctionService` : lecture triée, création d'une nouvelle entité et validation avant l'enregistrement.
 - `wacdo.repository.FonctionRepository` : accès aux données via Spring Data JPA.
 - `wacdo.controller.FonctionController` : routes GET/POST, validation, modèle et redirection.
-- `templates/fonctions.html` : page Thymeleaf, formulaire, liste et déconnexion.
+- `templates/fonctions.html` : page Thymeleaf, formulaire et liste.
+- `wacdo.config.SecurityConfig` : accès local sans connexion, avec protection CSRF.
 - `DemoApplication` : point d'entrée ; découvre les composants des sous-packages `wacdo`.
 
 Pour l'ajout : formulaire → contrôleur → service → repository → MySQL.
@@ -56,7 +94,7 @@ La liste est demandée triée au repository dans une transaction en lecture seul
 
 ## Démonstration
 
-1. Se connecter, ouvrir `/fonctions`.
+1. Ouvrir `/fonctions` directement.
 2. Ajouter « Équipier polyvalent », puis « Manager ».
 3. Actualiser : les fonctions restent enregistrées dans MySQL et sont triées par intitulé.
 4. Montrer les fichiers dans l'ordre : entité → repository → contrôleur → vue.
@@ -64,7 +102,9 @@ La liste est demandée triée au repository dans une transaction en lecture seul
 
 ## Validation
 
-Les tests d'intégration utilisent MySQL et vérifient l'enregistrement, l'affichage HTTP authentifié, la protection des accès anonymes, la présence du jeton CSRF et les contraintes de validation. Les données créées par le test sont supprimées après vérification.
+Les tests d'intégration utilisent désormais la base H2 isolée du profil `test`. Ils vérifient l'enregistrement, l'affichage HTTP sans connexion, la présence du jeton CSRF et les contraintes de validation. Pour tester uniquement sans base, même locale : `.\mvnw.cmd "-Dtest=FonctionServiceTests,FonctionPageTests,SecurityConfigTests,RestaurantServiceTests,RestaurantPageTests" test`.
+
+`SecurityConfigTests` vérifie sans MySQL, avec les filtres de sécurité réels, l'accès sans compte, le refus des POST sans jeton CSRF et leur acceptation avec un jeton valide.
 
 `FonctionServiceTests` s'exécute sans MySQL (`.\mvnw.cmd -Dtest=FonctionServiceTests test`) : données invalides refusées sans enregistrement, limite de longueur, création avec identifiant neuf même si la requête fournit un `id`, et retour des erreurs au formulaire. Ces tests isolés ne chargent pas les filtres de sécurité.
 
@@ -72,4 +112,4 @@ Pour vérifier aussi le rendu du vrai template : `.\mvnw.cmd "-Dtest=FonctionSer
 
 ## Limites
 
-Le devoir actuel couvre les fonctions et leur ajout, pas l'application finale. La modification des fonctions, les collaborateurs, restaurants, affectations et comptes administrateurs métier restent à développer. La connexion MySQL utilise encore `root` pour la formation ; un compte réservé à l'application reste à prévoir.
+La séquence 3 couvre désormais les quatre entités, leurs relations et les opérations CRUD. La sécurité métier par comptes administrateurs (séquence 4), les recherches et fonctionnalités avancées, puis le déploiement final restent à réaliser. Les propriétés `administrateur` et `motDePasse` existent sur le collaborateur, mais ne sont pas exposées dans les formulaires de cette séquence. La connexion MySQL utilise actuellement le compte administrateur de la base distante ; un compte réservé à l'application avec des droits adaptés reste à prévoir.

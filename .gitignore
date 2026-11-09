@@ -34,3 +34,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Données de démonstration locales (ne pas versionner).
+data/
+.wacdo-local.properties

@@ -9,6 +9,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import wacdo.form.FonctionForm;
 import wacdo.service.FonctionService;
 import wacdo.validation.ReglesFonction;
+import wacdo.service.OperationRefuseeException;
 
 // Le contrôleur fait le lien entre les demandes HTTP, les données et la vue HTML.
 // @Controller permet à Spring de découvrir cette classe et ses routes.
@@ -55,6 +56,40 @@ public class FonctionController {
     }
 
     // Partie commune à l'affichage initial et au retour d'un formulaire invalide.
+    @GetMapping("/fonctions/{id}/modifier")
+    public String edition(@PathVariable("id") Long id, Model model) {
+        var formulaire = new FonctionForm();
+        formulaire.setIntitule(service.trouver(id).getIntitule());
+        model.addAttribute("fonction", formulaire);
+        model.addAttribute("editionId", id);
+        return afficher(model);
+    }
+
+    @PostMapping("/fonctions/{id}/modifier")
+    public String modifier(@PathVariable("id") Long id,
+            @Valid @ModelAttribute("fonction") FonctionForm formulaire,
+            BindingResult erreurs, Model model, RedirectAttributes redirect) {
+        service.trouver(id);
+        if (erreurs.hasErrors()) {
+            model.addAttribute("editionId", id);
+            return afficher(model);
+        }
+        service.modifier(id, formulaire.getIntitule());
+        redirect.addFlashAttribute("message", "La fonction a été modifiée.");
+        return "redirect:/fonctions";
+    }
+
+    @PostMapping("/fonctions/{id}/supprimer")
+    public String supprimer(@PathVariable("id") Long id, RedirectAttributes redirect) {
+        try {
+            service.supprimer(id);
+            redirect.addFlashAttribute("message", "La fonction a été supprimée.");
+        } catch (OperationRefuseeException erreur) {
+            redirect.addFlashAttribute("erreur", erreur.getMessage());
+        }
+        return "redirect:/fonctions";
+    }
+
     private String afficher(Model model) {
         // Le HTML reçoit la même limite que les validations Java, y compris après une erreur.
         model.addAttribute("intituleMax", ReglesFonction.INTITULE_MAX);

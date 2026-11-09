@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import wacdo.validation.ReglesFonction;
+import java.util.ArrayList;
+import java.util.List;
 
 // Une Fonction représente un poste, par exemple « Manager ».
 // @Entity indique à JPA que ces objets peuvent être enregistrés en base.
@@ -33,6 +35,9 @@ public class Fonction {
     // une migration contrôlée si sa structure doit changer (pas de réduction automatique).
     @Column(nullable = false, length = ReglesFonction.INTITULE_MAX)
     private String intitule;
+
+    @OneToMany(mappedBy = "fonction")
+    private List<Affectation> affectations = new ArrayList<>();
 
     // Ce setter reste écrit à la main : il retire les espaces aux extrémités.
     // Un setter standard généré par Lombok ne ferait pas ce nettoyage.

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opération impossible — Wacdo</title><link rel="stylesheet" th:href="@{/wacdo.css}"></head>
+<body><main><h1>Opération impossible</h1>
+    <nav th:replace="~{fragments/navigation :: menu}"></nav>
+    <p class="error" th:text="${erreur}"></p>
+    <p>Utilisez le menu pour revenir à la liste concernée.</p>
+</main></body></html>

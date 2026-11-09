@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Affectations — Wacdo</title><link rel="stylesheet" th:href="@{/wacdo.css}">
+</head>
+<body><main>
+    <h1>Les affectations Wacdo</h1>
+    <nav th:replace="~{fragments/navigation :: menu}"></nav>
+    <p class="success" th:if="${message}" th:text="${message}"></p>
+    <p class="notice" th:if="${#lists.isEmpty(collaborateurs) or #lists.isEmpty(restaurants) or #lists.isEmpty(fonctions)}">
+        Créez au moins un collaborateur, un restaurant et une fonction avant d'ajouter une affectation.
+    </p>
+    <h2 th:text="${editionId != null} ? 'Modifier l’affectation' : 'Ajouter une affectation'">Ajouter une affectation</h2>
+    <form class="saisie" th:object="${affectationForm}" method="post"
+          th:action="${editionId != null} ? @{/affectations/{id}/modifier(id=${editionId})} : @{/affectations}">
+        <ul class="error" th:if="${#fields.hasAnyErrors()}"><li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li></ul>
+        <label for="collaborateurId">Collaborateur</label>
+        <select id="collaborateurId" th:field="*{collaborateurId}" required>
+            <option value="">Choisir un collaborateur</option>
+            <option th:each="c : ${collaborateurs}" th:value="${c.id}" th:text="${c.prenom + ' ' + c.nom}"></option>
+        </select>
+        <label for="restaurantId">Restaurant</label>
+        <select id="restaurantId" th:field="*{restaurantId}" required>
+            <option value="">Choisir un restaurant</option>
+            <option th:each="r : ${restaurants}" th:value="${r.id}" th:text="${r.nom + ' — ' + r.ville}"></option>
+        </select>
+        <label for="fonctionId">Fonction</label>
+        <select id="fonctionId" th:field="*{fonctionId}" required>
+            <option value="">Choisir une fonction</option>
+            <option th:each="f : ${fonctions}" th:value="${f.id}" th:text="${f.intitule}"></option>
+        </select>
+        <label for="debut">Début d'affectation</label>
+        <input id="debut" type="date" th:field="*{debut}" required>
+        <label for="fin">Fin d'affectation (facultative)</label>
+        <input id="fin" type="date" th:field="*{fin}">
+        <button type="submit" th:text="${editionId != null} ? 'Enregistrer les modifications' : 'Ajouter'">Ajouter</button>
+        <a th:if="${editionId != null}" th:href="@{/affectations}">Annuler</a>
+    </form>
+    <h2>Historique des affectations</h2>
+    <div class="tableau"><table>
+        <thead><tr><th>Collaborateur</th><th>Restaurant</th><th>Fonction</th><th>Début</th><th>Fin</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(affectations)}"><td colspan="6">Aucune affectation enregistrée.</td></tr>
+        <tr th:each="a : ${affectations}">
+            <td th:text="${a.collaborateur.prenom + ' ' + a.collaborateur.nom}"></td>
+            <td th:text="${a.restaurant.nom}"></td><td th:text="${a.fonction.intitule}"></td>
+            <td th:text="${#temporals.format(a.debut, 'dd/MM/yyyy')}"></td>
+            <td th:text="${a.fin == null} ? 'En cours (sans date de fin)' : ${#temporals.format(a.fin, 'dd/MM/yyyy')}"></td>
+            <td><div class="actions">
+                <a th:href="@{/affectations/{id}/modifier(id=${a.id})}">Modifier</a>
+                <form th:action="@{/affectations/{id}/supprimer(id=${a.id})}" method="post"
+                      onsubmit="return confirm('Supprimer cette affectation et son historique ?');"><button type="submit">Supprimer</button></form>
+            </div></td>
+        </tr>
+        </tbody>
+    </table></div>
+</main></body></html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Collaborateurs — Wacdo</title><link rel="stylesheet" th:href="@{/wacdo.css}">
+</head>
+<body><main>
+    <h1>Les collaborateurs Wacdo</h1>
+    <nav th:replace="~{fragments/navigation :: menu}"></nav>
+    <p class="success" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${erreur}" th:text="${erreur}"></p>
+    <h2 th:text="${editionId != null} ? 'Modifier le collaborateur' : 'Ajouter un collaborateur'">Ajouter un collaborateur</h2>
+    <form class="saisie" th:object="${collaborateurForm}" method="post"
+          th:action="${editionId != null} ? @{/collaborateurs/{id}/modifier(id=${editionId})} : @{/collaborateurs}">
+        <label for="nom">Nom</label>
+        <input id="nom" th:field="*{nom}" maxlength="255" required>
+        <p class="error" th:errors="*{nom}"></p>
+        <label for="prenom">Prénom</label>
+        <input id="prenom" th:field="*{prenom}" maxlength="255" required>
+        <p class="error" th:errors="*{prenom}"></p>
+        <label for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}" maxlength="255" required>
+        <p class="error" th:errors="*{email}"></p>
+        <label for="datePremiereEmbauche">Date de première embauche</label>
+        <input id="datePremiereEmbauche" type="date" th:field="*{datePremiereEmbauche}" required>
+        <p class="error" th:errors="*{datePremiereEmbauche}"></p>
+        <button type="submit" th:text="${editionId != null} ? 'Enregistrer les modifications' : 'Ajouter'">Ajouter</button>
+        <a th:if="${editionId != null}" th:href="@{/collaborateurs}">Annuler</a>
+    </form>
+    <h2>Liste des collaborateurs</h2>
+    <div class="tableau"><table>
+        <thead><tr><th>Nom</th><th>Prénom</th><th>Email</th><th>Première embauche</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(collaborateurs)}"><td colspan="5">Aucun collaborateur enregistré.</td></tr>
+        <tr th:each="collaborateur : ${collaborateurs}">
+            <td th:text="${collaborateur.nom}"></td><td th:text="${collaborateur.prenom}"></td>
+            <td th:text="${collaborateur.email}"></td>
+            <td th:text="${#temporals.format(collaborateur.datePremiereEmbauche, 'dd/MM/yyyy')}"></td>
+            <td><div class="actions">
+                <a th:href="@{/collaborateurs/{id}/modifier(id=${collaborateur.id})}">Modifier</a>
+                <form th:action="@{/collaborateurs/{id}/supprimer(id=${collaborateur.id})}" method="post"
+                      onsubmit="return confirm('Supprimer ce collaborateur ?');"><button type="submit">Supprimer</button></form>
+            </div></td>
+        </tr>
+        </tbody>
+    </table></div>
+</main></body></html>

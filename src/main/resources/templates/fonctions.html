@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fonctions — Wacdo</title>
+    <link rel="stylesheet" th:href="@{/wacdo.css}">
     <!-- Le CSS ci-dessous règle uniquement la présentation de la page. -->
     <style>
         body { font-family: system-ui, sans-serif; background:#f4f6f8; color:#17243b; margin:0; }
@@ -18,32 +19,43 @@
 </head>
 <body><main>
     <h1>Les fonctions Wacdo</h1>
+    <nav th:replace="~{fragments/navigation :: menu}"></nav>
     <p>Les postes occupés par les collaborateurs dans les restaurants.</p>
     <!-- th:if affiche ce paragraphe seulement si le contrôleur a fourni un message.
          th:text insère le texte en échappant les caractères HTML. -->
     <p class="success" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${erreur}" th:text="${erreur}"></p>
+    <h2 th:text="${editionId != null} ? 'Modifier la fonction' : 'Ajouter une fonction'">Ajouter une fonction</h2>
     <!-- L'objet « fonction » vient du Model. Le formulaire l'envoie en POST.
          th:action permet aussi l'intégration du jeton CSRF de Spring Security. -->
-    <form th:action="@{/fonctions}" th:object="${fonction}" method="post">
+    <form class="saisie" th:action="${editionId != null} ? @{/fonctions/{id}/modifier(id=${editionId})} : @{/fonctions}"
+          th:object="${fonction}" method="post">
         <label for="intitule">Intitulé de la fonction</label>
         <!-- th:field relie ce champ à la propriété intitule du DTO FonctionForm.
              required et maxlength vérifient côté navigateur ; Java vérifie aussi côté serveur. -->
         <!-- La limite vient de ReglesFonction via le contrôleur : pas de nombre répété ici. -->
         <input id="intitule" th:field="*{intitule}" th:maxlength="${intituleMax}" required placeholder="Exemple : Manager">
-        <button type="submit">Ajouter</button>
+        <button type="submit" th:text="${editionId != null} ? 'Enregistrer les modifications' : 'Ajouter'">Ajouter</button>
+        <a th:if="${editionId != null}" th:href="@{/fonctions}">Annuler</a>
         <!-- Afficher les erreurs de validation reçues dans BindingResult. -->
         <p class="error" th:if="${#fields.hasErrors('intitule')}" th:errors="*{intitule}"></p>
     </form>
-    <table><thead><tr><th>Identifiant</th><th>Intitulé</th></tr></thead>
+    <table><thead><tr><th>Identifiant</th><th>Intitulé</th><th>Actions</th></tr></thead>
         <tbody>
         <!-- Message affiché lorsque la liste venant de la base est vide. -->
-        <tr th:if="${#lists.isEmpty(fonctions)}"><td colspan="2">Aucune fonction enregistrée. Ajoutez votre premier poste.</td></tr>
+        <tr th:if="${#lists.isEmpty(fonctions)}"><td colspan="3">Aucune fonction enregistrée. Ajoutez votre premier poste.</td></tr>
         <!-- th:each répète une ligne par fonction ; « poste » est la variable de boucle.
              poste.id et poste.intitule utilisent les getters de la classe Fonction. -->
-        <tr th:each="poste : ${fonctions}"><td th:text="${poste.id}"></td><td th:text="${poste.intitule}"></td></tr>
+        <tr th:each="poste : ${fonctions}"><td th:text="${poste.id}"></td><td th:text="${poste.intitule}"></td>
+            <td><div class="actions">
+                <a th:href="@{/fonctions/{id}/modifier(id=${poste.id})}">Modifier</a>
+                <form th:action="@{/fonctions/{id}/supprimer(id=${poste.id})}" method="post"
+                      onsubmit="return confirm('Supprimer cette fonction ?');">
+                    <button type="submit">Supprimer</button>
+                </form>
+            </div></td>
+        </tr>
         </tbody>
     </table>
-    <!-- Spring Security gère la déconnexion via cette route POST protégée par CSRF. -->
-    <footer><form th:action="@{/logout}" method="post"><button type="submit">Se déconnecter</button></form></footer>
 </main></body>
 </html>

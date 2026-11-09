@@ -26,6 +26,29 @@ public class FonctionService {
         return repository.findAll(Sort.by("intitule").ascending());
     }
 
+    @Transactional(readOnly = true)
+    public Fonction trouver(Long id) {
+        return repository.findById(id).orElseThrow(DonneeIntrouvableException::new);
+    }
+
+    @Transactional
+    public Fonction modifier(Long id, String intitule) {
+        Fonction fonction = trouver(id);
+        fonction.setIntitule(intitule);
+        var erreurs = validator.validate(fonction);
+        if (!erreurs.isEmpty()) throw new ConstraintViolationException(erreurs);
+        return repository.save(fonction);
+    }
+
+    @Transactional
+    public void supprimer(Long id) {
+        Fonction fonction = trouver(id);
+        if (!fonction.getAffectations().isEmpty()) {
+            throw new OperationRefuseeException("Cette fonction possède des affectations : supprimez-les ou réaffectez-les d'abord.");
+        }
+        repository.delete(fonction);
+    }
+
     @Transactional
     public Fonction creer(String intitule) {
         // On crée nous-mêmes une nouvelle entité : son identifiant sera attribué par MySQL.
