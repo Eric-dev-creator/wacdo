@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"><body>
+<div class="tableau" th:fragment="tableau"><table>
+<thead><tr><th>Collaborateur</th><th>Restaurant</th><th>Fonction</th><th>Début</th><th>Fin</th><th>Situation</th><th>Actions</th></tr></thead>
+<tbody>
+<tr th:if="${#lists.isEmpty(affectations)}"><td colspan="7">Aucune affectation ne correspond à ces critères.</td></tr>
+<tr th:each="a : ${affectations}">
+<td><a th:href="@{/collaborateurs/{id}(id=${a.collaborateur.id})}" th:text="${a.collaborateur.prenom + ' ' + a.collaborateur.nom}"></a></td>
+<td><a th:href="@{/restaurants/{id}(id=${a.restaurant.id})}" th:text="${a.restaurant.nom}"></a></td>
+<td th:text="${a.fonction.intitule}"></td><td th:text="${#temporals.format(a.debut,'dd/MM/yyyy')}"></td>
+<td th:text="${a.fin == null} ? 'Sans date de fin' : ${#temporals.format(a.fin,'dd/MM/yyyy')}"></td>
+<td><span class="badge" th:text="${a.etat}"></span></td>
+<td><a th:href="@{/affectations/{id}/modifier(id=${a.id})}">Modifier l’affectation</a></td>
+</tr></tbody></table></div></body></html>

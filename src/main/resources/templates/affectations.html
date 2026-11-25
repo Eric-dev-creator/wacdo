@@ -38,16 +38,17 @@
         <a th:if="${editionId != null}" th:href="@{/affectations}">Annuler</a>
     </form>
     <h2>Historique des affectations</h2>
+    <form th:replace="~{fragments/recherche-affectations :: filtres(@{/affectations})}"></form>
     <div class="tableau"><table>
-        <thead><tr><th>Collaborateur</th><th>Restaurant</th><th>Fonction</th><th>Début</th><th>Fin</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Collaborateur</th><th>Restaurant</th><th>Fonction</th><th>Début</th><th>Fin</th><th>Situation</th><th>Actions</th></tr></thead>
         <tbody>
-        <tr th:if="${#lists.isEmpty(affectations)}"><td colspan="6">Aucune affectation enregistrée.</td></tr>
+        <tr th:if="${#lists.isEmpty(affectations)}"><td colspan="7">Aucune affectation enregistrée.</td></tr>
         <tr th:each="a : ${affectations}">
-            <td th:text="${a.collaborateur.prenom + ' ' + a.collaborateur.nom}"></td>
-            <td th:text="${a.restaurant.nom}"></td><td th:text="${a.fonction.intitule}"></td>
+            <td><a th:href="@{/collaborateurs/{id}(id=${a.collaborateur.id})}" th:text="${a.collaborateur.prenom + ' ' + a.collaborateur.nom}"></a></td>
+            <td><a th:href="@{/restaurants/{id}(id=${a.restaurant.id})}" th:text="${a.restaurant.nom}"></a></td><td th:text="${a.fonction.intitule}"></td>
             <td th:text="${#temporals.format(a.debut, 'dd/MM/yyyy')}"></td>
-            <td th:text="${a.fin == null} ? 'En cours (sans date de fin)' : ${#temporals.format(a.fin, 'dd/MM/yyyy')}"></td>
-            <td><div class="actions">
+            <td th:text="${a.fin == null} ? 'Sans date de fin' : ${#temporals.format(a.fin, 'dd/MM/yyyy')}"></td>
+            <td><span class="badge" th:text="${a.etat}"></span></td><td><div class="actions">
                 <a th:href="@{/affectations/{id}/modifier(id=${a.id})}">Modifier</a>
                 <form th:action="@{/affectations/{id}/supprimer(id=${a.id})}" method="post"
                       onsubmit="return confirm('Supprimer cette affectation et son historique ?');"><button type="submit">Supprimer</button></form>

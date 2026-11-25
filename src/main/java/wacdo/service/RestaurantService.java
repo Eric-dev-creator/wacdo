@@ -22,6 +22,12 @@ public class RestaurantService {
 
     // Consulter les données sans demander de modification.
     @Transactional(readOnly = true)
+    public List<Restaurant> rechercher(String nom, String codePostal, String ville) {
+        if (CriteresRecherche.vide(nom) && CriteresRecherche.vide(codePostal) && CriteresRecherche.vide(ville)) return lister();
+        return repository.findAll(CriteresRecherche.restaurants(nom,codePostal,ville),org.springframework.data.domain.Sort.by("nom","id"));
+    }
+
+    @Transactional(readOnly = true)
     public List<Restaurant> lister() {
         return repository.findAll();
     }

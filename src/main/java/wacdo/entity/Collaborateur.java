@@ -29,7 +29,7 @@ public class Collaborateur {
     @NotNull
     private LocalDate datePremiereEmbauche;
 
-    // Les comptes administrateurs et mots de passe seront traités en séquence 4.
+    // Seuls les administrateurs se connectent ; le mot de passe est un hash BCrypt.
     private boolean administrateur;
     private String motDePasse;
 

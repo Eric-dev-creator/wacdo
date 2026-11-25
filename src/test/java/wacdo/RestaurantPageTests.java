@@ -48,7 +48,7 @@ class RestaurantPageTests {
         Restaurant restaurant = new Restaurant();
         restaurant.setNom("WacDo <Nice>");
         restaurant.setCodePostal("06000");
-        when(service.lister()).thenReturn(List.of(restaurant));
+        when(service.rechercher("", "", "")).thenReturn(List.of(restaurant));
         String html = mvc.perform(get("/restaurants"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertTrue(html.contains("action=\"/restaurants\""));

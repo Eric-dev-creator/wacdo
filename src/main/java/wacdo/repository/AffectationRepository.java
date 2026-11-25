@@ -6,7 +6,11 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import wacdo.entity.Affectation;
 
-public interface AffectationRepository extends JpaRepository<Affectation, Long> {
+public interface AffectationRepository extends JpaRepository<Affectation, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Affectation> {
+    @Override
+    @EntityGraph(attributePaths = {"collaborateur", "restaurant", "fonction"})
+    List<Affectation> findAll(org.springframework.data.jpa.domain.Specification<Affectation> specification, org.springframework.data.domain.Sort sort);
+
     // Charger les trois références ensemble pour afficher les libellés sans N+1.
     @Override
     @EntityGraph(attributePaths = {"collaborateur", "restaurant", "fonction"})

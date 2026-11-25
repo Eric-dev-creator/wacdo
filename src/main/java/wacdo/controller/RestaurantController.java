@@ -25,10 +25,10 @@ public class RestaurantController {
 
     // Une visite de /restaurants déclenche cette méthode.
     @GetMapping("/restaurants")
-    public String liste(Model model) {
-        // Un objet vide pour recevoir les quatre champs du formulaire.
-        model.addAttribute("restaurantForm", new RestaurantForm());
-        return afficher(model);
+    public String liste(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "") String nom, @org.springframework.web.bind.annotation.RequestParam(defaultValue = "") String codePostal, @org.springframework.web.bind.annotation.RequestParam(defaultValue = "") String ville, Model model) {
+        model.addAttribute("restaurantForm",new RestaurantForm());
+        model.addAttribute("restaurants",service.rechercher(nom,codePostal,ville));
+        return "restaurants";
     }
 
     // Recevoir le formulaire quand l'utilisateur clique sur Ajouter.

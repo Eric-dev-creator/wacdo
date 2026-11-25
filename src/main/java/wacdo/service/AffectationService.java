@@ -27,6 +27,11 @@ public class AffectationService {
     }
 
     @Transactional(readOnly = true)
+    public List<Affectation> rechercher(wacdo.form.FiltreAffectation filtres) {
+        return repository.findAll(CriteresRecherche.affectations(filtres,LocalDate.now()),org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC,"debut","id"));
+    }
+
+    @Transactional(readOnly = true)
     public List<Affectation> lister() { return repository.findAll(); }
 
     @Transactional(readOnly = true)

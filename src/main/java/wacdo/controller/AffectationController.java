@@ -25,9 +25,15 @@ public class AffectationController {
     }
 
     @GetMapping("/affectations")
-    public String liste(Model model) {
-        model.addAttribute("affectationForm", new AffectationForm());
-        return afficher(model);
+    public String liste(@Valid @ModelAttribute("filtres") wacdo.form.FiltreAffectation filtres,
+            BindingResult erreurs, Model model) {
+        var nouveau = new AffectationForm();
+        nouveau.setRestaurantId(filtres.getRestaurantId());
+        nouveau.setCollaborateurId(filtres.getCollaborateurId());
+        model.addAttribute("affectationForm", nouveau);
+        afficher(model);
+        model.addAttribute("affectations",erreurs.hasErrors()?java.util.List.of():service.rechercher(filtres));
+        return "affectations";
     }
 
     @PostMapping("/affectations")
@@ -85,6 +91,7 @@ public class AffectationController {
     }
 
     private String afficher(Model model) {
+        if (!model.containsAttribute("filtres")) model.addAttribute("filtres",new wacdo.form.FiltreAffectation());
         model.addAttribute("affectations", service.lister());
         model.addAttribute("collaborateurs", collaborateurs.lister());
         model.addAttribute("restaurants", restaurants.lister());

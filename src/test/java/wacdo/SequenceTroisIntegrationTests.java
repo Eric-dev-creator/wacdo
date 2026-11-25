@@ -22,6 +22,14 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 class SequenceTroisIntegrationTests {
     @LocalServerPort int port;
+    @Autowired wacdo.repository.CollaborateurRepository comptesTest;
+    @Autowired org.springframework.security.crypto.password.PasswordEncoder encoderTest;
+    @org.junit.jupiter.api.BeforeEach
+    void connexionAvantTest() throws Exception {
+        ConnexionTest.preparer(comptesTest, encoderTest);
+        ConnexionTest.connecter(client, port);
+    }
+
     @Autowired RestaurantRepository restaurants;
     @Autowired FonctionRepository fonctions;
     @Autowired CollaborateurRepository collaborateurs;

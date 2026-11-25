@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: wacdo
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: WACDO_DATABASE_URL
+        sync: false
+      - key: WACDO_DATABASE_USERNAME
+        sync: false
+      - key: WACDO_DATABASE_PASSWORD
+        sync: false
+      - key: WACDO_ADMIN_EMAIL
+        sync: false
+      - key: WACDO_ADMIN_PASSWORD
+        sync: false

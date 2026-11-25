@@ -18,3 +18,12 @@ th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
 .error { color: #a62323; }
 .notice { background: #fff3d4; padding: 12px; border-radius: 5px; }
 @media (max-width: 700px) { body { padding: 10px; } main { padding: 16px; } }
+
+.filtres { background: #f0f4fa; padding: 18px; border-radius: 8px; margin: 18px 0; }
+.grille-filtres { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 14px; }
+.filtres label { margin: 0; }
+.filtres .actions { margin-top: 16px; }
+input[type=checkbox] { width: auto; }
+.choix { padding: 14px 0; }
+.badge { display: inline-block; padding: 5px 9px; background: #e8edf8; border-radius: 12px; white-space: nowrap; }
+nav form { margin: 0; }

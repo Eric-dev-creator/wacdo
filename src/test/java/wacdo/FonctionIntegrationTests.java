@@ -20,7 +20,16 @@ import static wacdo.validation.ReglesFonction.INTITULE_MAX;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class FonctionIntegrationTests {
+    private final HttpClient client = ConnexionTest.client();
     @LocalServerPort int port;
+    @Autowired wacdo.repository.CollaborateurRepository comptesTest;
+    @Autowired org.springframework.security.crypto.password.PasswordEncoder encoderTest;
+    @org.junit.jupiter.api.BeforeEach
+    void connexionAvantTest() throws Exception {
+        ConnexionTest.preparer(comptesTest, encoderTest);
+        ConnexionTest.connecter(client, port);
+    }
+
     @Autowired FonctionRepository repository;
     @Autowired Validator validator;
 
@@ -30,9 +39,9 @@ class FonctionIntegrationTests {
         repository.saveAndFlush(fonction);
         try {
             assertEquals(fonction.getIntitule(), repository.findById(fonction.getId()).orElseThrow().getIntitule());
-            var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/fonctions"))
+            var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/fonctions"))
                 .build();
-            var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             assertEquals(200, response.statusCode());
             assertTrue(response.body().contains(fonction.getIntitule()));
             assertTrue(response.body().contains("name=\"_csrf\""));
@@ -47,16 +56,17 @@ class FonctionIntegrationTests {
         assertFalse(validator.validate(fonction).isEmpty());
     }
 
-    @Test void accesSansMotDePasse() throws Exception {
+    @Test void accesAnonymeRedirigeVersConnexion() throws Exception {
         var response = HttpClient.newHttpClient().send(
-            HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/fonctions")).build(),
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/fonctions")).build(),
             HttpResponse.BodyHandlers.ofString());
-        assertEquals(200, response.statusCode());
+        assertEquals(302, response.statusCode());
+        assertTrue(response.headers().firstValue("Location").orElseThrow().endsWith("/login"));
     }
 
     @Test void formulaireEnregistreEtRefuseUnIntituleVide() throws Exception {
-        var client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
-        URI uri = URI.create("http://localhost:" + port + "/fonctions");
+        // Le client est connecté avant chaque test.
+        URI uri = URI.create("http://127.0.0.1:" + port + "/fonctions");
         var page = client.send(HttpRequest.newBuilder(uri).build(),
             HttpResponse.BodyHandlers.ofString());
         var matcher = java.util.regex.Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(page.body());

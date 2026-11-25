@@ -21,11 +21,20 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class RestaurantIntegrationTests {
+    private final HttpClient client = ConnexionTest.client();
     @LocalServerPort int port;
+    @Autowired wacdo.repository.CollaborateurRepository comptesTest;
+    @Autowired org.springframework.security.crypto.password.PasswordEncoder encoderTest;
+    @org.junit.jupiter.api.BeforeEach
+    void connexionAvantTest() throws Exception {
+        ConnexionTest.preparer(comptesTest, encoderTest);
+        ConnexionTest.connecter(client, port);
+    }
+
     @Autowired RestaurantRepository repository;
 
     @Test void leFormulaireValideEnregistreEtLeFormulaireInvalideConserveLaSaisie() throws Exception {
-        var client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+        // Le client est connecté avant chaque test.
         URI uri = URI.create("http://127.0.0.1:" + port + "/restaurants");
         var page = client.send(HttpRequest.newBuilder(uri).build(), HttpResponse.BodyHandlers.ofString());
         assertEquals(200, page.statusCode());

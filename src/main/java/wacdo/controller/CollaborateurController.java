@@ -16,9 +16,10 @@ public class CollaborateurController {
     public CollaborateurController(CollaborateurService service) { this.service = service; }
 
     @GetMapping("/collaborateurs")
-    public String liste(Model model) {
-        model.addAttribute("collaborateurForm", new CollaborateurForm());
-        return afficher(model);
+    public String liste(@RequestParam(defaultValue = "") String nom, @RequestParam(defaultValue = "") String prenom, @RequestParam(defaultValue = "") String email, @RequestParam(defaultValue = "false") boolean nonAffectes, Model model) {
+        model.addAttribute("collaborateurForm",new CollaborateurForm());
+        model.addAttribute("collaborateurs",service.rechercher(nom,prenom,email,nonAffectes));
+        return "collaborateurs";
     }
 
     @PostMapping("/collaborateurs")

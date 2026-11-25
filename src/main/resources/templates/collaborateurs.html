@@ -28,16 +28,23 @@
         <a th:if="${editionId != null}" th:href="@{/collaborateurs}">Annuler</a>
     </form>
     <h2>Liste des collaborateurs</h2>
+    <form class="filtres" th:action="@{/collaborateurs}" method="get"><div class="grille-filtres">
+    <label>Rechercher par nom<input name="nom" th:value="${param.nom}" maxlength="255"></label>
+    <label>Rechercher par prénom<input name="prenom" th:value="${param.prenom}" maxlength="255"></label>
+    <label>Rechercher par email<input name="email" th:value="${param.email}" maxlength="255"></label></div>
+    <label class="choix"><input type="checkbox" name="nonAffectes" value="true" th:checked="${param.nonAffectes != null and param.nonAffectes[0] == 'true'}"> Uniquement les collaborateurs sans affectation en cours aujourd’hui</label>
+    <div class="actions"><button type="submit">Rechercher les collaborateurs</button><a th:href="@{/collaborateurs(nonAffectes=true)}">Afficher les non affectés</a><a th:href="@{/collaborateurs}">Réinitialiser</a></div></form>
     <div class="tableau"><table>
         <thead><tr><th>Nom</th><th>Prénom</th><th>Email</th><th>Première embauche</th><th>Actions</th></tr></thead>
         <tbody>
-        <tr th:if="${#lists.isEmpty(collaborateurs)}"><td colspan="5">Aucun collaborateur enregistré.</td></tr>
+        <tr th:if="${#lists.isEmpty(collaborateurs)}"><td colspan="5">Aucun collaborateur ne correspond à ces critères.</td></tr>
         <tr th:each="collaborateur : ${collaborateurs}">
-            <td th:text="${collaborateur.nom}"></td><td th:text="${collaborateur.prenom}"></td>
+            <td><a th:href="@{/collaborateurs/{id}(id=${collaborateur.id})}" th:text="${collaborateur.nom}"></a></td><td th:text="${collaborateur.prenom}"></td>
             <td th:text="${collaborateur.email}"></td>
             <td th:text="${#temporals.format(collaborateur.datePremiereEmbauche, 'dd/MM/yyyy')}"></td>
             <td><div class="actions">
                 <a th:href="@{/collaborateurs/{id}/modifier(id=${collaborateur.id})}">Modifier</a>
+                <a th:href="@{/comptes/{id}(id=${collaborateur.id})}">Droits d’accès</a>
                 <form th:action="@{/collaborateurs/{id}/supprimer(id=${collaborateur.id})}" method="post"
                       onsubmit="return confirm('Supprimer ce collaborateur ?');"><button type="submit">Supprimer</button></form>
             </div></td>

@@ -1,115 +1,90 @@
-# Wacdo — séquence 3 : entités, relations et CRUD
+# Wacdo — séquences 3 et 4
 
-Les restaurants, collaborateurs, fonctions et affectations disposent de listes, formulaires de création, modification et suppression. Les affectations relient un collaborateur à un restaurant et à une fonction, avec une date de début et une date de fin facultative.
+Application Spring Boot de gestion des restaurants, collaborateurs, fonctions et affectations.
 
-## Tester immédiatement en local
+## Réalisé
 
-Double-cliquer sur `tester-wacdo.cmd`, puis ouvrir http://127.0.0.1:8081/restaurants.
+- Quatre entités JPA, relations, listes, création, modification et suppression.
+- Validation des formulaires et refus des suppressions qui feraient perdre l’historique.
+- Connexion par email et mot de passe pour les collaborateurs administrateurs.
+- Mots de passe hachés avec BCrypt, formulaires protégés par CSRF, déconnexion par POST.
+- Écran « Droits d’accès » dans la liste des collaborateurs : activer un compte, définir ou renouveler son mot de passe, retirer son accès.
+- Les droits sont relus à chaque requête protégée : un compte révoqué perd aussi l’accès dans ses sessions existantes.
+- Le compte connecté ne peut pas modifier ses propres droits sur cet écran. Un administrateur ne peut pas être supprimé ou changer d’email sans désactivation préalable. Les doublons d’email sont refusés à la saisie ; les anciens doublons éventuels sont refusés à la connexion.
 
-Ou, depuis PowerShell dans le dossier du projet :
+## Tester en local
 
-```powershell
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
-```
+Double-cliquer sur `tester-wacdo.cmd`, ou exécuter `./lancer-wacdo.ps1` dans PowerShell.
 
-Ce profil utilise H2 dans le dossier local `data/` (ignoré par Git), conserve les données entre les redémarrages et écoute seulement sur cet ordinateur. Il ne contacte pas Aiven. Arrêter le lancement avec Ctrl+C avant de relancer une deuxième instance.
+Au premier lancement, choisir une adresse email non encore attribuée et un mot de passe (12 caractères minimum, 72 octets UTF-8 maximum). L’application crée le premier administrateur seulement si aucun administrateur n’existe. Le script masque la saisie et transmet le secret au processus par son environnement, sans le sauvegarder dans un fichier. Aux lancements suivants, laisser l’adresse vide et se connecter avec le compte existant.
 
-Parcours de recette :
+Ouvrir http://127.0.0.1:8081/login. Le profil `demo` utilise la base H2 locale persistante `data/wacdo-demo` et ne contacte pas Aiven. Ne pas lancer une seconde instance sur le même port ou la même base.
 
-1. Créer un restaurant, par exemple « WacDo Nice » avec le code postal « 06000 ».
-2. Créer une fonction, par exemple « Manager ».
-3. Créer un collaborateur avec un email et une date d'embauche valides.
-4. Créer une affectation avec les trois listes de choix ; laisser la fin vide.
-5. Modifier chacun des quatre éléments et vérifier les valeurs dans les listes.
-6. Essayer une date de fin antérieure au début : le formulaire doit afficher une erreur.
-7. Essayer de supprimer un parent encore affecté : la suppression doit être refusée.
-8. Supprimer l'affectation, puis les éléments devenus indépendants.
-
-Les quatre repositories sont présents. Les relations sont `Affectation -> Collaborateur/Restaurant/Fonction` en `@ManyToOne`, et leurs collections inverses en `@OneToMany`. Les formulaires ne reçoivent pas les identifiants des entités à créer et n'exposent pas les droits administrateur ni les mots de passe. La suppression ne cascade pas vers l'historique.
-
-## Vérifier avant le commit
+Si la politique PowerShell bloque le script, lancer directement Maven après avoir fourni `WACDO_ADMIN_EMAIL` et `WACDO_ADMIN_PASSWORD` dans l’environnement du processus. Aucune modification de politique n’est nécessaire au fonctionnement de l’application.
 
 ```powershell
-.\mvnw.cmd -B verify
-git diff --check
-git status --short
+./mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
 ```
 
-Tous les tests de contexte et d'intégration activent le profil `test`, avec une base H2 éphémère. Ils n'utilisent ni Aiven ni les données de démonstration. `SequenceTroisIntegrationTests` parcourt les quatre CRUD par HTTP, avec formulaires Thymeleaf, CSRF et vraies relations JPA. Les vérifications H2 ne remplacent pas une recette sur MySQL avant livraison finale.
+Sans ces variables et sans administrateur existant, l’application démarre mais aucun accès n’est accordé. Il n’existe aucun mot de passe par défaut. Un compte administrateur existant n’est jamais réinitialisé par les variables de démarrage. Supprimer ces variables une fois l’initialisation effectuée.
 
-Les changements restent non commités. Vérifier le diff avant `git add` ; le dossier `data/`, les logs et les fichiers de secrets sont exclus du dépôt.
+## Recette de la séquence 4
 
-## Lancer avec la configuration MySQL existante
+1. Sans connexion, ouvrir `/restaurants` : redirection vers `/login`.
+2. Essayer un mot de passe incorrect : message générique, aucun accès.
+3. Se connecter avec le premier administrateur et parcourir les quatre rubriques.
+4. Créer un collaborateur, ouvrir « Droits d’accès », activer son accès et définir un mot de passe.
+5. Dans un autre navigateur ou une fenêtre privée, se connecter avec ce nouveau compte.
+6. Depuis le premier compte, retirer son accès : la seconde session ne peut plus consulter les pages protégées.
+7. Se déconnecter : les pages protégées demandent à nouveau une connexion.
+8. Vérifier les erreurs : mot de passe trop court, email déjà utilisé, suppression d’un administrateur.
 
-La configuration actuelle utilise une base MySQL distante hébergée chez Aiven. Le service Windows `MySQL84` n'est donc pas nécessaire pour cette configuration. Le mot de passe est lu via `AIVEN_MYSQL_PASSWORD` : variable d'environnement ou propriété du fichier local `.wacdo-local.properties`, ignoré par Git et importé si présent. La valeur existante a été conservée dans ce fichier local. Sur un autre ordinateur, fournir ce secret séparément. Puis dans PowerShell :
+## Tests automatisés
 
 ```powershell
-cd C:\Users\User\IdeaProjects\WacDo
-.\mvnw.cmd spring-boot:run
+./mvnw.cmd -B verify
 ```
 
-Ouvrir http://localhost:8080/fonctions. Pour le devoir actuel, aucun identifiant ni mot de passe web n'est demandé. Aucun `server.address` n'est défini dans la configuration du projet : elle ne garantit donc pas une écoute limitée à `127.0.0.1`. Pour un lancement limité à cet ordinateur, utiliser `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.address=127.0.0.1"`. `SecurityConfig` conserve la protection CSRF des formulaires. L'authentification par collaborateur administrateur reste à réaliser pour le projet final.
+Les tests utilisent le profil `test` et une base H2 éphémère, distincte de `data/` et d’Aiven. Le parcours HTTP complet des quatre CRUD est conservé et passe désormais par une vraie connexion. Les tests de sécurité couvrent les accès anonymes, identifiants incorrects, comptes non administrateurs, connexion, déconnexion, CSRF, hachage et révocation de sessions.
 
-La connexion MySQL conserve sa configuration dans `application.properties`, vers la base distante `defaultdb`. Le mot de passe MySQL vient de l'environnement et reste distinct de l'accès à la page web. Hibernate crée ou adapte la table `fonctions` grâce au mapping de l'entité et à `ddl-auto=update` (réglage de développement). Un démarrage avec cette configuration peut donc modifier le schéma de la base distante.
+## Architecture de l’exercice
 
-## Organisation
+- `config/SecurityConfig` : règles d’accès et formulaire de connexion.
+- `service/CompteService` : chargement du collaborateur pour Spring Security et gestion des droits.
+- `config/PremierAdministrateur` : initialisation explicite du premier compte.
+- `controller/CompteController` et `form/CompteForm` : écran de gestion des accès.
+- `templates/login.html` et `templates/compte.html` : vues Thymeleaf.
+- Les autres contrôleurs passent par les services, les repositories Spring Data JPA et les entités.
 
-- `wacdo.entity.Fonction` : données, mapping JPA et validation.
-  Lombok génère les getters (`@Getter`) et le constructeur vide (`@NoArgsConstructor`). Le setter de l'intitulé reste explicite pour retirer les espaces ; aucun setter d'identifiant n'est généré. La version de Lombok est gérée par le parent Spring Boot dans `pom.xml`.
-- `wacdo.form.FonctionForm` : objet de formulaire (DTO), limité à l'intitulé, sans identifiant.
-- `wacdo.validation.ReglesFonction` : limite, messages et nettoyage de l'intitulé partagés entre formulaire et entité.
-- `wacdo.service.FonctionService` : lecture triée, création d'une nouvelle entité et validation avant l'enregistrement.
-- `wacdo.repository.FonctionRepository` : accès aux données via Spring Data JPA.
-- `wacdo.controller.FonctionController` : routes GET/POST, validation, modèle et redirection.
-- `templates/fonctions.html` : page Thymeleaf, formulaire et liste.
-- `wacdo.config.SecurityConfig` : accès local sans connexion, avec protection CSRF.
-- `DemoApplication` : point d'entrée ; découvre les composants des sous-packages `wacdo`.
+Références : [formulaire de connexion Spring Security](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/form.html), [UserDetailsService](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/user-details-service.html).
 
-Pour l'ajout : formulaire → contrôleur → service → repository → MySQL.
-Pour l'affichage : MySQL → repository → service → contrôleur → tableau HTML.
-Le service ne remplace pas l'authentification, les autorisations ou la protection CSRF.
+## MySQL et suite du projet
 
-## Une règle à un seul endroit (DRY)
+La configuration MySQL existante reste dans `application.properties`. Le mot de passe provient de `AIVEN_MYSQL_PASSWORD` ou du fichier local `.wacdo-local.properties` ignoré par Git. Le lancement sans profil `demo` peut contacter Aiven et modifier le schéma via `ddl-auto=update` : il est réservé à une recette MySQL préparée séparément. Les tests H2 ne remplacent pas cette recette.
 
-Pour changer la longueur autorisée, modifier `INTITULE_MAX` dans `ReglesFonction.java`, puis recompiler et redémarrer. La valeur actuelle reste 100. L'entité et le DTO reprennent cette constante dans `@Size` ; le message utilise `{max}`. Le contrôleur transmet la valeur à Thymeleaf pour produire `maxlength`, à l'affichage initial comme après une erreur. Le nettoyage des espaces est également partagé.
+Les recherches, filtres, collaborateurs non affectés, fiches détaillées et historiques sont maintenant disponibles. La configuration de production, le conteneur et le modèle Render sont préparés ; la publication demande un hébergement et une base dédiés. Le contrôle continu du blog est un exercice distinct : ce dépôt couvre le projet principal Wacdo. La soutenance exige aussi de comprendre et de modifier le code.
 
-Le mapping `@Column` utilise la même valeur, mais cela ne remplace pas une migration d'une base existante. Une réduction de colonne doit notamment tenir compte des données déjà enregistrées. Aucune migration ni modification de données n'a été effectuée pour cette centralisation.
 
-La validation reste présente aux deux frontières : formulaire pour afficher les erreurs à l'utilisateur, service pour refuser des données incorrectes même s'il est appelé autrement. Partager une règle n'impose pas de supprimer un contrôle utile.
+## Fonctionnalités avancées — séquence 5
 
-## Efficacité du parcours actuel
+- Restaurants : recherche combinée par nom, code postal et ville ; clic sur le nom pour ouvrir la fiche.
+- Collaborateurs : filtres par nom, prénom et email ; bouton des non affectés ; clic sur le nom pour ouvrir la fiche.
+- Affectations : filtres combinés par poste, nom/prénom, ville, période et intervalles de début et de fin.
+- Fiches : historique filtrable, état des affectations et accès direct à la modification ou à une nouvelle affectation avec présélection.
+- Une affectation est en cours si son début est atteint et si sa fin est absente ou non dépassée. Le dernier jour est inclus. Un collaborateur avec uniquement des postes terminés ou futurs apparaît parmi les non affectés aujourd’hui.
+- Les recherches ignorent la casse et les espaces aux extrémités. Les caractères % et _ sont recherchés littéralement. Les intervalles incohérents ou les dates incorrectes produisent un message et aucun résultat.
 
-La liste est demandée triée au repository dans une transaction en lecture seule ; elle n'est pas retriée en Java. Un POST valide appelle une seule fois l'enregistrement et redirige vers le GET, sans charger la liste avant la redirection. Les tests isolés vérifient ces appels au repository, pas le nombre exact de requêtes SQL. Aucun gain de temps n'a été mesuré sur MySQL. Si la liste devient volumineuse, mesurer les requêtes et envisager la pagination avant d'ajouter un cache.
+## Préparer la production — séquence 6
 
-## Reprendre les explications du début
+Le `Dockerfile` crée une application Java 21 exécutée par un utilisateur non privilégié. Le profil `prod` exige une configuration externe de la base, valide son schéma sans le modifier et utilise des cookies de session réservés à HTTPS. `/actuator/health` expose uniquement l’état de santé. Les détails et les autres endpoints de supervision ne sont pas publics.
 
-1. Partir du besoin : créer un poste et le retrouver dans la liste.
-2. Distinguer l'objet Java en mémoire de la ligne enregistrée dans MySQL (`new`, setter, `save`).
-3. Lire `Fonction.java` : champs, identifiant, annotations JPA et méthodes générées par Lombok.
-4. Suivre l'ajout : HTML → DTO → contrôleur → service → repository → base.
-5. Suivre l'affichage : base → repository → service → Model du contrôleur → boucle Thymeleaf.
-6. Retrouver la règle partagée et distinguer validation des données, authentification et autorisation.
+Consulter `DEPLOIEMENT.md` pour la préparation d’une nouvelle base, les variables à configurer et le modèle `render.yaml`. Aucun secret ni donnée locale ne doit être publié. `schema-production.sql` est destiné uniquement à une nouvelle base vide ; il ne s’agit pas d’une migration pour Aiven existant.
 
-À chaque étape : montrer le fichier, expliquer une petite portion, puis faire une manipulation. La démonstration avec MySQL doit être refaite après redémarrage pour utiliser les derniers changements.
 
-## Démonstration
+## Contrôle continu et préparation de soutenance
 
-1. Ouvrir `/fonctions` directement.
-2. Ajouter « Équipier polyvalent », puis « Manager ».
-3. Actualiser : les fonctions restent enregistrées dans MySQL et sont triées par intitulé.
-4. Montrer les fichiers dans l'ordre : entité → repository → contrôleur → vue.
-5. Montrer `git log --oneline` et `git status`.
+Le contrôle continu distinct du blog est réalisé dans `C:\Users\User\IdeaProjects\BlogFormation` (port 8084). Il comprend SQLite, SQL direct puis JPA, auteurs, commentaires, tags, inscription, rôles, API de lecture et JaCoCo. Ses 11 tests ont réussi le 25 novembre 2026. WacDo conserve ses 44 tests réussis et sa recette MySQL de 12 tests.
 
-## Validation
+Les séquences 3, 4 et 5 ont été déclarées réalisées sur Coursenia le 25 novembre : la progression affichée du workshop est de 81 %. Le déploiement public reste à terminer ; la séquence 6 et la séquence 7 facultative ne sont pas déclarées terminées. La validation de progression n’est pas une validation de présence à une séance de mentorat.
 
-Les tests d'intégration utilisent désormais la base H2 isolée du profil `test`. Ils vérifient l'enregistrement, l'affichage HTTP sans connexion, la présence du jeton CSRF et les contraintes de validation. Pour tester uniquement sans base, même locale : `.\mvnw.cmd "-Dtest=FonctionServiceTests,FonctionPageTests,SecurityConfigTests,RestaurantServiceTests,RestaurantPageTests" test`.
-
-`SecurityConfigTests` vérifie sans MySQL, avec les filtres de sécurité réels, l'accès sans compte, le refus des POST sans jeton CSRF et leur acceptation avec un jeton valide.
-
-`FonctionServiceTests` s'exécute sans MySQL (`.\mvnw.cmd -Dtest=FonctionServiceTests test`) : données invalides refusées sans enregistrement, limite de longueur, création avec identifiant neuf même si la requête fournit un `id`, et retour des erreurs au formulaire. Ces tests isolés ne chargent pas les filtres de sécurité.
-
-Pour vérifier aussi le rendu du vrai template : `.\mvnw.cmd "-Dtest=FonctionServiceTests,FonctionPageTests" test`. Les 11 cas couvrent notamment la limite exacte, son dépassement, son interpolation dans le message et sa présence dans le HTML. Ils n'utilisent pas de base réelle et ne constituent pas un audit de sécurité.
-
-## Limites
-
-La séquence 3 couvre désormais les quatre entités, leurs relations et les opérations CRUD. La sécurité métier par comptes administrateurs (séquence 4), les recherches et fonctionnalités avancées, puis le déploiement final restent à réaliser. Les propriétés `administrateur` et `motDePasse` existent sur le collaborateur, mais ne sont pas exposées dans les formulaires de cette séquence. La connexion MySQL utilise actuellement le compte administrateur de la base distante ; un compte réservé à l'application avec des droits adaptés reste à prévoir.
+Le dépôt distant de WacDo est https://github.com/Eric-dev-creator/wacdo, branche main. Le déploiement Render reste distinct de la publication du code : il nécessite la connexion à Render, la configuration de la base et la vérification de l’adresse publique. Le support d’entraînement au jury est livré dans les outputs du chat de formation.

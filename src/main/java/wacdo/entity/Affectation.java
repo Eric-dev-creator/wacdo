@@ -41,4 +41,12 @@ public class Affectation {
     public boolean isDatesCoherentes() {
         return debut == null || fin == null || !fin.isBefore(debut);
     }
+
+    @Transient
+    public String getEtat() {
+        var aujourdHui = LocalDate.now();
+        if (debut != null && debut.isAfter(aujourdHui)) return "À venir";
+        if (fin != null && fin.isBefore(aujourdHui)) return "Terminée";
+        return "En cours";
+    }
 }

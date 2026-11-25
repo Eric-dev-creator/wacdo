@@ -1,0 +1,10 @@
+.git
+.idea
+.mvn
+target
+data
+*.log
+*.patch
+*.zip
+.wacdo-local.properties
+.env*

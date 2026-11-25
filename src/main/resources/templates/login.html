@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — Wacdo</title><link rel="stylesheet" th:href="@{/wacdo.css}"></head>
+<body><main><h1>Connexion à Wacdo</h1>
+<p>Connectez-vous avec votre compte collaborateur administrateur.</p>
+<p class="error" th:if="${param.error}">Email ou mot de passe incorrect, ou compte non autorisé.</p>
+<p class="success" th:if="${param.logout}">Vous êtes déconnecté.</p>
+<form class="saisie" th:action="@{/login}" method="post">
+<label for="username">Email</label><input id="username" name="username" type="email" autocomplete="username" required>
+<label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Se connecter</button>
+</form></main></body></html>

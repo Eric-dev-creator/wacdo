@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"><body>
+<form th:fragment="filtres(action)" class="filtres" th:action="${action}" th:object="${filtres}" method="get">
+    <ul class="error" th:if="${#fields.hasAnyErrors()}"><li th:each="e : ${#fields.allErrors()}" th:text="${e}"></li></ul>
+    <div class="grille-filtres">
+    <label>Poste<input name="poste" th:value="*{poste}" maxlength="255"></label>
+    <label>Nom ou prénom<input name="nom" th:value="*{nom}" maxlength="255"></label>
+    <label>Ville<input name="ville" th:value="*{ville}" maxlength="255"></label>
+    <label>Période<select th:field="*{periode}"><option value="toutes">Toutes les affectations</option><option value="encours">En cours aujourd’hui</option><option value="passees">Terminées</option><option value="futures">À venir</option></select></label>
+    <label>Début à partir du<input type="date" th:field="*{debutMin}"></label>
+    <label>Début jusqu’au<input type="date" th:field="*{debutMax}"></label>
+    <label>Fin à partir du<input type="date" th:field="*{finMin}"></label>
+    <label>Fin jusqu’au<input type="date" th:field="*{finMax}"></label>
+    </div><div class="actions"><button type="submit">Filtrer les affectations</button><a th:href="${action}">Réinitialiser</a></div>
+    <p>Les bornes sont incluses. Une affectation sans date de fin ne correspond pas à un filtre sur la date de fin.</p>
+</form></body></html>

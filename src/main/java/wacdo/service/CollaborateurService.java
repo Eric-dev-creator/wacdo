@@ -21,6 +21,12 @@ public class CollaborateurService {
     }
 
     @Transactional(readOnly = true)
+    public List<Collaborateur> rechercher(String nom, String prenom, String email, boolean nonAffectes) {
+        if (CriteresRecherche.vide(nom) && CriteresRecherche.vide(prenom) && CriteresRecherche.vide(email) && !nonAffectes) return lister();
+        return repository.findAll(CriteresRecherche.collaborateurs(nom,prenom,email,nonAffectes,java.time.LocalDate.now()),Sort.by("nom","prenom","id"));
+    }
+
+    @Transactional(readOnly = true)
     public List<Collaborateur> lister() {
         return repository.findAll(Sort.by("nom", "prenom"));
     }
@@ -41,6 +47,14 @@ public class CollaborateurService {
     }
 
     private Collaborateur renseigner(Collaborateur collaborateur, String nom, String prenom, String email, LocalDate date) {
+        String adresse = email == null ? null : email.strip();
+        if (adresse != null && repository.findByEmailIgnoreCase(adresse).stream()
+                .anyMatch(existant -> !existant.getId().equals(collaborateur.getId()))) {
+            throw new OperationRefuseeException("Cette adresse email est déjà utilisée par un autre collaborateur.");
+        }
+        if (collaborateur.isAdministrateur() && !collaborateur.getEmail().equalsIgnoreCase(adresse)) {
+            throw new OperationRefuseeException("Désactivez les droits administrateur avant de changer l'adresse email du compte.");
+        }
         collaborateur.setNom(nom == null ? null : nom.strip());
         collaborateur.setPrenom(prenom == null ? null : prenom.strip());
         collaborateur.setEmail(email == null ? null : email.strip());
@@ -53,6 +67,9 @@ public class CollaborateurService {
     @Transactional
     public void supprimer(Long id) {
         Collaborateur collaborateur = trouver(id);
+        if (collaborateur.isAdministrateur()) {
+            throw new OperationRefuseeException("Désactivez les droits administrateur avant de supprimer ce collaborateur.");
+        }
         if (!collaborateur.getAffectations().isEmpty()) {
             throw new OperationRefuseeException("Ce collaborateur possède des affectations : supprimez-les ou réaffectez-les d'abord.");
         }

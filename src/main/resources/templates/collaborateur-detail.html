@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="fr" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fiche — Wacdo</title><link rel="stylesheet" th:href="@{/wacdo.css}"></head><body><main><nav th:replace="~{fragments/navigation :: menu}"></nav>
+<h1 th:text="${collaborateur.prenom + ' ' + collaborateur.nom}"></h1>
+<p th:text="${collaborateur.email}"></p><p>Première embauche : <span th:text="${#temporals.format(collaborateur.datePremiereEmbauche,'dd/MM/yyyy')}"></span></p>
+<div class="actions"><a th:href="@{/collaborateurs/{id}/modifier(id=${collaborateur.id})}">Modifier le collaborateur</a><a th:href="@{/affectations(collaborateurId=${collaborateur.id})}">Affecter à un nouveau poste</a><a th:href="@{/collaborateurs}">Retour à la liste</a></div>
+<h2>Affectations en cours et historique</h2>
+<form th:replace="~{fragments/recherche-affectations :: filtres(@{/collaborateurs/{id}(id=${collaborateur.id})})}"></form>
+<div th:replace="~{fragments/liste-affectations :: tableau}"></div>
+</main></body></html>
