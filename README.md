@@ -78,7 +78,7 @@ Les recherches, filtres, collaborateurs non affectés, fiches détaillées et hi
 
 Le `Dockerfile` crée une application Java 21 exécutée par un utilisateur non privilégié. Le profil `prod` exige une configuration externe de la base, valide son schéma sans le modifier et utilise des cookies de session réservés à HTTPS. `/actuator/health` expose uniquement l’état de santé. Les détails et les autres endpoints de supervision ne sont pas publics.
 
-Consulter `DEPLOIEMENT.md` pour la préparation d’une nouvelle base, les variables à configurer et le modèle `render.yaml`. Aucun secret ni donnée locale ne doit être publié. `schema-production.sql` est destiné uniquement à une nouvelle base vide ; il ne s’agit pas d’une migration pour Aiven existant.
+Consulter `DEPLOIEMENT-RENDER.md` pour publier sur Render avec PostgreSQL 17 et les deux ressources Free. Le profil `prod,render` initialise la nouvelle base puis valide son schéma. La base gratuite expire après 30 jours. `DEPLOIEMENT.md` conserve le parcours MySQL avec `schema-production.sql`, destiné uniquement à une nouvelle base vide. Aucun secret ni donnée locale ne doit être publié ; ces scripts ne migrent pas la base Aiven existante.
 
 
 ## Contrôle continu et préparation de soutenance

@@ -30,7 +30,7 @@ Injecter les variables depuis le gestionnaire de secrets de l’hébergeur. Le c
 
 ## 4. Option Render
 
-Le fichier `render.yaml` décrit un service web Docker gratuit et son contrôle de santé. L’offre gratuite se met en veille après 15 minutes sans trafic et convient à une démonstration de formation. Depuis Render, relier le dépôt, examiner le tarif et choisir l’offre avant toute création. Renseigner les variables secrètes dans l’interface. Render ne crée pas ici de base MySQL : utiliser la base dédiée préparée à l’étape 1.
+Le fichier `render.yaml` décrit un service web Docker gratuit et une base PostgreSQL 17 gratuite à Frankfurt. Consulter `DEPLOIEMENT-RENDER.md` pour cette option, indépendante du parcours MySQL ci-dessus. Le serveur se met en veille après 15 minutes sans trafic et la base gratuite expire après 30 jours. Les profils `prod,render` activent PostgreSQL et initialisent la structure de la base dédiée.
 
 ## 5. Recette après publication
 
