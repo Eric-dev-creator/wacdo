@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Restaurants — Wacdo</title>
     <link rel="stylesheet" th:href="@{/wacdo.css}">
+    <script defer th:src="@{/verification-adresse.js}"></script>
 
 </head>
 <body>
@@ -34,6 +35,14 @@
         <label for="ville">Ville</label>
         <input id="ville" type="text" th:field="*{ville}" maxlength="255" required>
         <p class="error" th:if="${#fields.hasErrors('ville')}" th:errors="*{ville}"></p>
+
+        <div class="verification-adresse">
+            <p><a id="verifier-adresse" target="_blank" rel="noopener noreferrer" aria-describedby="adresse-aide"
+                  th:href="${!#strings.isEmpty(restaurantForm.adresse) and !#strings.isEmpty(restaurantForm.codePostal) and !#strings.isEmpty(restaurantForm.ville)} ? @{https://www.google.com/maps/search/(api=1,query=${restaurantForm.adresse + ' ' + restaurantForm.codePostal + ' ' + restaurantForm.ville})} : ${null}">
+                Vérifier l'adresse saisie sur Google Maps (nouvel onglet)</a></p>
+            <small id="adresse-aide" aria-live="polite">Renseignez l'adresse, le code postal et la ville. La recherche est envoyée à Google Maps seulement lorsque vous ouvrez le lien.</small>
+            <p><a href="https://adresse.data.gouv.fr/" target="_blank" rel="noopener noreferrer">Rechercher dans la Base Adresse Nationale (nouvel onglet)</a></p>
+        </div>
 
         <button type="submit" th:text="${editionId != null} ? 'Enregistrer les modifications' : 'Ajouter'">Ajouter</button>
         <a th:if="${editionId != null}" th:href="@{/restaurants}">Annuler</a>

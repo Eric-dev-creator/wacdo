@@ -6,6 +6,8 @@ Application Spring Boot de gestion des restaurants, collaborateurs, fonctions et
 
 - Quatre entités JPA, relations, listes, création, modification et suppression.
 - Validation des formulaires et refus des suppressions qui feraient perdre l’historique.
+- Email public au format `nom@domaine.extension` : `type="email"` et `pattern` côté navigateur, `@Email` côté formulaire Java et entité. Ce contrôle ne prouve pas l'existence de la boîte mail. Le filtre de recherche par email conserve les recherches partielles.
+- Lien de vérification cartographique de l'adresse des restaurants en création, modification et sur la fiche. Dans le formulaire, le lien suit la saisie et reste inactif si l'adresse est incomplète. Aucune recherche externe n'est lancée avant le clic ; le clic ouvre Google Maps dans un nouvel onglet. Un second lien donne accès à la Base Adresse Nationale. Aucun statut « adresse certifiée » n'est enregistré.
 - Connexion par email et mot de passe pour les collaborateurs administrateurs.
 - Mots de passe hachés avec BCrypt, formulaires protégés par CSRF, déconnexion par POST.
 - Écran « Droits d’accès » dans la liste des collaborateurs : activer un compte, définir ou renouveler son mot de passe, retirer son accès.

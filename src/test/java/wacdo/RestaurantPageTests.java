@@ -70,6 +70,23 @@ class RestaurantPageTests {
         verifyNoMoreInteractions(service);
     }
 
+    @Test void lienDeCartePrepareAvecAdresseCompleteEnEdition() throws Exception {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setNom("WacDo Nice");
+        restaurant.setAdresse("1 rue de l'Église & du Port");
+        restaurant.setCodePostal("06000");
+        restaurant.setVille("Nice");
+        when(service.trouver(1L)).thenReturn(restaurant);
+        String html = mvc.perform(get("/restaurants/1/modifier"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("https://www.google.com/maps/search/?api=1&amp;query="));
+        assertTrue(html.contains("%26"), "Le caractère & de l'adresse doit être encodé dans l'URL.");
+        assertTrue(html.contains("noopener noreferrer"));
+        assertTrue(html.contains("/verification-adresse.js"));
+        assertTrue(html.contains("https://adresse.data.gouv.fr/"));
+        verify(service, never()).creer(any(), any(), any(), any());
+    }
+
     @Test void unNomVideReafficheLeFormulaireEtConserveLesAutresChamps() throws Exception {
         String html = mvc.perform(post("/restaurants")
                 .param("nom", "   ").param("adresse", "1 rue Exemple")

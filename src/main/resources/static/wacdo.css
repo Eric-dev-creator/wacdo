@@ -27,3 +27,7 @@ input[type=checkbox] { width: auto; }
 .choix { padding: 14px 0; }
 .badge { display: inline-block; padding: 5px 9px; background: #e8edf8; border-radius: 12px; white-space: nowrap; }
 nav form { margin: 0; }
+/* Aide à la vérification d'adresse, disponible en création et modification. */
+.verification-adresse { margin: 18px 0; padding: 12px; background: #f4f6f8; border-radius: 6px; }
+.verification-adresse p { margin: 6px 0; }
+a[aria-disabled="true"] { color: #536171; cursor: default; text-decoration: none; }

@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="fr" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fiche — Wacdo</title><link rel="stylesheet" th:href="@{/wacdo.css}"></head><body><main><nav th:replace="~{fragments/navigation :: menu}"></nav>
 <h1 th:text="${restaurant.nom}"></h1>
 <p th:text="${restaurant.adresse + ', ' + restaurant.codePostal + ' ' + restaurant.ville}"></p>
+<p><a th:href="@{https://www.google.com/maps/search/(api=1,query=${restaurant.adresse + ' ' + restaurant.codePostal + ' ' + restaurant.ville})}"
+      target="_blank" rel="noopener noreferrer">Vérifier cette adresse sur Google Maps (nouvel onglet)</a></p>
 <div class="actions"><a th:href="@{/restaurants/{id}/modifier(id=${restaurant.id})}">Modifier le restaurant</a><a th:href="@{/affectations(restaurantId=${restaurant.id})}">Affecter un collaborateur à ce restaurant</a><a th:href="@{/restaurants}">Retour à la liste</a></div>
 <h2>Collaborateurs en poste et historique des affectations</h2>
 <p>Choisir « En cours aujourd’hui » pour afficher uniquement les collaborateurs actuellement en poste.</p>

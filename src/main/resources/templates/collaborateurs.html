@@ -19,7 +19,10 @@
         <input id="prenom" th:field="*{prenom}" maxlength="255" required>
         <p class="error" th:errors="*{prenom}"></p>
         <label for="email">Email</label>
-        <input id="email" type="email" th:field="*{email}" maxlength="255" required>
+        <input id="email" type="email" th:field="*{email}" maxlength="255" required
+               autocomplete="email" aria-describedby="email-aide"
+               th:pattern="${T(wacdo.validation.ReglesEmail).FORMAT}">
+        <small id="email-aide">Format attendu : nom@domaine.fr. Ce contrôle ne vérifie pas l'existence de la boîte mail.</small>
         <p class="error" th:errors="*{email}"></p>
         <label for="datePremiereEmbauche">Date de première embauche</label>
         <input id="datePremiereEmbauche" type="date" th:field="*{datePremiereEmbauche}" required>

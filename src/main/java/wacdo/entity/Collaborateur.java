@@ -9,6 +9,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import wacdo.validation.ReglesEmail;
 
 @Entity
 @Table(name = "collaborateurs")
@@ -24,7 +25,7 @@ public class Collaborateur {
     private String nom;
     @NotBlank @Size(max = 255)
     private String prenom;
-    @NotBlank @Email @Size(max = 255)
+    @NotBlank @Email(regexp = ReglesEmail.FORMAT, message = ReglesEmail.MESSAGE) @Size(max = 255)
     private String email;
     @NotNull
     private LocalDate datePremiereEmbauche;
